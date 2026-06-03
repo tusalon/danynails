@@ -1,6 +1,6 @@
 // sw.js - Service Worker para Dany Nails
 
-const CACHE_NAME = 'dany-nails-v1';
+const CACHE_NAME = 'dany-nails-v49';
 const urlsToCache = [
   '/dany-nails/',
   '/dany-nails/index.html',
@@ -17,7 +17,16 @@ const urlsToCache = [
   '/dany-nails/icons/icon-152x152.png',
   '/dany-nails/icons/icon-192x192.png',
   '/dany-nails/icons/icon-384x384.png',
-  '/dany-nails/icons/icon-512x512.png'
+  '/dany-nails/icons/icon-512x512.png',
+  '/dany-nails/vendor/react.production.min.js',
+  '/dany-nails/vendor/react-dom.production.min.js',
+  '/dany-nails/vendor/babel.min.js',
+  '/dany-nails/vendor/bcrypt.min.js',
+  '/dany-nails/vendor/tailwind-browser.js',
+  '/dany-nails/vendor/lucide/lucide.css',
+  '/dany-nails/vendor/lucide/lucide.woff2',
+  '/dany-nails/utils/push-config.js',
+  '/dany-nails/utils/push-notifications.js'
 ];
 
 // ============================================
@@ -137,6 +146,51 @@ self.addEventListener('message', event => {
       });
     });
   }
+});
+
+// ============================================
+// WEB PUSH OPCIONAL
+// ============================================
+self.addEventListener('push', event => {
+  let payload = {};
+
+  try {
+    payload = event.data ? event.data.json() : {};
+  } catch (error) {
+    payload = {
+      title: 'RservasRoma',
+      body: event.data ? event.data.text() : 'Tienes una nueva notificación'
+    };
+  }
+
+  const title = payload.title || 'RservasRoma';
+  const options = {
+    body: payload.body || 'Tienes una nueva notificación',
+    icon: '/dany-nails/icons/icon-192x192.png',
+    badge: '/dany-nails/icons/icon-96x96.png',
+    tag: payload.tag || 'rservasroma',
+    data: {
+      url: payload.url || '/dany-nails/admin.html',
+      ...(payload.data || {})
+    }
+  };
+
+  event.waitUntil(self.registration.showNotification(title, options));
+});
+
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+
+  const targetUrl = event.notification?.data?.url || '/dany-nails/admin.html';
+  event.waitUntil(
+    clients.matchAll({ type: 'window', includeUncontrolled: true }).then(clientList => {
+      for (const client of clientList) {
+        if (client.url.includes(targetUrl) && 'focus' in client) return client.focus();
+      }
+      if (clients.openWindow) return clients.openWindow(targetUrl);
+      return null;
+    })
+  );
 });
 
 console.log('✅ Service Worker configurado para Dany Nails');
