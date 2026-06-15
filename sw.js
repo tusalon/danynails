@@ -1,6 +1,6 @@
 // sw.js - Service Worker para Dany Nails
 
-const CACHE_NAME = 'dany-nails-v51';
+const CACHE_NAME = 'dany-nails-v56';
 const urlsToCache = [
   '/dany-nails/',
   '/dany-nails/index.html',
